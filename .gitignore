@@ -1,0 +1,5 @@
+ip-investigator
+ip_investigator.db
+ip_investigator.db-shm
+ip_investigator.db-wal
+.encryption.key

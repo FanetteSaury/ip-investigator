@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IP Investigator</title>
+    <style>
+        :root {
+            --bg: #ffffff;
+            --bg-card: #f8fafc;
+            --bg-table-alt: #f0fdf4;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --accent: #22c55e;
+            --accent-hover: #16a34a;
+            --accent-light: #dcfce7;
+            --navbar: #ffffff;
+            --shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        [data-theme="dark"] {
+            --bg: #0f172a;
+            --bg-card: #1e293b;
+            --bg-table-alt: #1a2e1a;
+            --text: #e2e8f0;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --accent: #4ade80;
+            --accent-hover: #22c55e;
+            --accent-light: #14532d;
+            --navbar: #1e293b;
+            --shadow: 0 1px 3px rgba(0,0,0,0.4);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+        /* Navbar */
+        .navbar {
+            background: var(--navbar);
+            border-bottom: 1px solid var(--border);
+            padding: 0 24px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            font-size: 18px;
+            color: var(--accent);
+        }
+        .navbar-brand svg { width: 24px; height: 24px; }
+        .navbar-actions { display: flex; align-items: center; gap: 12px; }
+        .theme-toggle {
+            background: none;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 6px 10px;
+            cursor: pointer;
+            font-size: 18px;
+            color: var(--text);
+            transition: all 0.2s;
+        }
+        .theme-toggle:hover { border-color: var(--accent); }
+        /* Main */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+        .input-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow);
+        }
+        .input-section h2 {
+            font-size: 16px;
+            margin-bottom: 12px;
+            color: var(--text);
+        }
+        textarea {
+            width: 100%;
+            min-height: 140px;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 13px;
+            resize: vertical;
+            transition: border-color 0.2s;
+        }
+        textarea:focus { outline: none; border-color: var(--accent); }
+        textarea::placeholder { color: var(--text-muted); }
+        .btn-row { display: flex; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+        }
+        .btn-primary:hover { background: var(--accent-hover); }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-secondary {
+            background: var(--accent-light);
+            color: var(--accent);
+            border: 1px solid var(--accent);
+        }
+        .btn-secondary:hover { background: var(--accent); color: #fff; }
+        /* Progress */
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: var(--border);
+            border-radius: 2px;
+            margin-top: 16px;
+            overflow: hidden;
+            display: none;
+        }
+        .progress-bar.active { display: block; }
+        .progress-fill {
+            height: 100%;
+            background: var(--accent);
+            border-radius: 2px;
+            width: 0%;
+            transition: width 0.3s;
+            animation: progress-indeterminate 1.5s infinite;
+        }
+        @keyframes progress-indeterminate {
+            0% { width: 0%; margin-left: 0; }
+            50% { width: 60%; margin-left: 20%; }
+            100% { width: 0%; margin-left: 100%; }
+        }
+        /* Results */
+        .results-section {
+            display: none;
+        }
+        .results-section.visible { display: block; }
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .results-header h2 { font-size: 16px; }
+        .results-count {
+            background: var(--accent-light);
+            color: var(--accent);
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .table-wrapper {
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+        thead th {
+            background: var(--bg-card);
+            padding: 10px 14px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid var(--accent);
+            position: sticky;
+            top: 0;
+            color: var(--text);
+        }
+        tbody td {
+            padding: 8px 14px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text);
+        }
+        tbody tr:nth-child(even) { background: var(--bg-table-alt); }
+        tbody tr:hover { background: var(--accent-light); }
+        a.link-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            background: var(--accent-light);
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+        a.link-icon:hover { background: var(--accent); color: #fff; }
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--accent);
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 200;
+        }
+        .toast.show { transform: translateY(0); opacity: 1; }
+        /* Settings modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 300;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            width: 90%;
+            max-width: 480px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+        }
+        .modal h3 { margin-bottom: 16px; font-size: 18px; }
+        .modal label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: var(--text-muted);
+        }
+        .modal input[type="text"] {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+        .modal input[type="text"]:focus { outline: none; border-color: var(--accent); }
+        .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
+        .modal .note {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+            IP Investigator
+        </div>
+        <div class="navbar-actions">
+            <button class="theme-toggle" onclick="toggleTheme()" title="Toggle light/dark mode">🌙</button>
+            <button class="btn btn-secondary" onclick="openSettings()" title="Settings">⚙ Settings</button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Input -->
+        <div class="input-section">
+            <h2>Paste IPs to investigate</h2>
+            <textarea id="ipInput" placeholder="Paste your IPs here... (any format: comma-separated, one per line, mixed with text, logs, etc.)"></textarea>
+            <div class="btn-row">
+                <button class="btn btn-primary" id="analyzeBtn" onclick="analyze()">🔍 Analyze</button>
+                <button class="btn btn-secondary" onclick="loadSample()">🧪 Test Sample</button>
+                <button class="btn btn-secondary" onclick="clearAll()">✕ Clear</button>
+            </div>
+            <div class="progress-bar" id="progressBar"><div class="progress-fill"></div></div>
+        </div>
+
+        <!-- Results -->
+        <div class="results-section" id="resultsSection">
+            <div class="results-header">
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <h2>Results</h2>
+                    <span class="results-count" id="resultsCount">0 IPs</span>
+                </div>
+                <div class="btn-row">
+                    <button class="btn btn-secondary" onclick="copyTable()">📋 Copy Table</button>
+                    <button class="btn btn-secondary" onclick="exportCSV()">📥 Export CSV</button>
+                </div>
+            </div>
+            <div class="table-wrapper">
+                <table id="resultsTable">
+                    <thead>
+                        <tr>
+                            <th>IP Address</th>
+                            <th>Reverse DNS</th>
+                            <th>Country</th>
+                            <th>Region</th>
+                            <th>City</th>
+                            <th>Zip Code</th>
+                            <th>Timezone</th>
+                            <th>ISP</th>
+                            <th>ASN</th>
+                            <th>Org</th>
+                            <th>VT</th>
+                            <th>AbuseIPDB</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resultsBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="settingsModal">
+        <div class="modal">
+            <h3>⚙ API Settings</h3>
+            <p class="note">Keys are encrypted and stored server-side (AES-256-GCM). They never appear in URLs, browser storage, or logs. Without keys, clickable links to VirusTotal and AbuseIPDB are always available.</p>
+            <label for="vtKey">VirusTotal API Key <span id="vtKeyStatus" style="font-weight:400;font-size:12px;margin-left:8px;">Not set</span></label>
+            <input type="password" id="vtKey" placeholder="Enter new key to update..." autocomplete="off">
+            <label for="abuseKey">AbuseIPDB API Key <span id="abuseKeyStatus" style="font-weight:400;font-size:12px;margin-left:8px;">Not set</span></label>
+            <input type="password" id="abuseKey" placeholder="Enter new key to update..." autocomplete="off">
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeSettings()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveSettings()">Save Keys</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // Theme
+        function toggleTheme() {
+            const html = document.documentElement;
+            const current = html.getAttribute('data-theme');
+            const next = current === 'light' ? 'dark' : 'light';
+            html.setAttribute('data-theme', next);
+            document.querySelector('.theme-toggle').textContent = next === 'light' ? '🌙' : '☀️';
+            localStorage.setItem('theme', next);
+        }
+        (function initTheme() {
+            const saved = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', saved);
+            document.querySelector('.theme-toggle').textContent = saved === 'light' ? '🌙' : '☀️';
+        })();
+
+        // Settings — keys stored server-side, never in browser
+        function openSettings() { document.getElementById('settingsModal').classList.add('open'); }
+        function closeSettings() { document.getElementById('settingsModal').classList.remove('open'); }
+        async function saveSettings() {
+            const vtKey = document.getElementById('vtKey').value.trim();
+            const abuseKey = document.getElementById('abuseKey').value.trim();
+            try {
+                const resp = await fetch('/api/keys', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ vt_key: vtKey, abuse_key: abuseKey })
+                });
+                if (!resp.ok) throw new Error('Failed to save');
+                // Clear inputs — keys are now server-side only
+                document.getElementById('vtKey').value = '';
+                document.getElementById('abuseKey').value = '';
+                closeSettings();
+                loadKeysStatus();
+                showToast('API keys saved securely on server');
+            } catch (err) {
+                showToast('Error saving keys: ' + err.message);
+            }
+        }
+        // Show which keys are configured (without revealing them)
+        async function loadKeysStatus() {
+            try {
+                const resp = await fetch('/api/keys/status');
+                const status = await resp.json();
+                document.getElementById('vtKeyStatus').textContent = status.virustotal ? '✓ Configured' : 'Not set';
+                document.getElementById('vtKeyStatus').style.color = status.virustotal ? 'var(--accent)' : 'var(--text-muted)';
+                document.getElementById('abuseKeyStatus').textContent = status.abuseipdb ? '✓ Configured' : 'Not set';
+                document.getElementById('abuseKeyStatus').style.color = status.abuseipdb ? 'var(--accent)' : 'var(--text-muted)';
+            } catch {}
+        }
+        loadKeysStatus();
+
+        // Toast
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2500);
+        }
+
+        // Analyze
+        async function analyze() {
+            const input = document.getElementById('ipInput').value.trim();
+            if (!input) return;
+
+            const btn = document.getElementById('analyzeBtn');
+            const progress = document.getElementById('progressBar');
+            btn.disabled = true;
+            progress.classList.add('active');
+
+            try {
+                const resp = await fetch('/api/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ input })
+                });
+                const data = await resp.json();
+                renderResults(data.ips || []);
+            } catch (err) {
+                showToast('Error: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                progress.classList.remove('active');
+            }
+        }
+
+        function renderResults(ips) {
+            const section = document.getElementById('resultsSection');
+            const tbody = document.getElementById('resultsBody');
+            const count = document.getElementById('resultsCount');
+
+            tbody.innerHTML = '';
+            count.textContent = ips.length + ' IP' + (ips.length !== 1 ? 's' : '');
+
+            ips.forEach(ip => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${esc(ip.ip)}</strong></td>
+                    <td>${esc(ip.reverse_dns)}</td>
+                    <td>${esc(ip.country)}</td>
+                    <td>${esc(ip.region)}</td>
+                    <td>${esc(ip.city)}</td>
+                    <td>${esc(ip.zip)}</td>
+                    <td>${esc(ip.timezone)}</td>
+                    <td>${esc(ip.isp)}</td>
+                    <td>${esc(ip.asn)}</td>
+                    <td>${esc(ip.org)}</td>
+                    <td><a class="link-icon" href="${vtReanalyzeURL(ip.ip)}" target="_blank" rel="noopener" title="Reanalyze on VirusTotal">VT</a></td>
+                    <td><a class="link-icon" href="${esc(ip.abuse_link)}" target="_blank" rel="noopener" title="Check on AbuseIPDB">AB</a></td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            section.classList.add('visible');
+        }
+
+        function esc(s) {
+            if (!s) return '';
+            const d = document.createElement('div');
+            d.textContent = s;
+            return d.innerHTML;
+        }
+
+        // VT reanalyze URL — backend reads key from server-side store, never exposed to client
+        function vtReanalyzeURL(ip) {
+            return '/api/vt/reanalyze?ip=' + encodeURIComponent(ip);
+        }
+
+        // Copy table as HTML (for email paste)
+        async function copyTable() {
+            const table = document.getElementById('resultsTable');
+            // Build a clean HTML table for clipboard
+            const html = table.outerHTML;
+            const plain = tableToTSV(table);
+
+            try {
+                await navigator.clipboard.write([
+                    new ClipboardItem({
+                        'text/html': new Blob([html], { type: 'text/html' }),
+                        'text/plain': new Blob([plain], { type: 'text/plain' })
+                    })
+                ]);
+                showToast('Table copied — paste in email');
+            } catch {
+                // Fallback
+                await navigator.clipboard.writeText(plain);
+                showToast('Table copied as text');
+            }
+        }
+
+        function tableToTSV(table) {
+            const rows = table.querySelectorAll('tr');
+            return Array.from(rows).map(row => {
+                return Array.from(row.querySelectorAll('th, td')).map(cell => {
+                    const link = cell.querySelector('a');
+                    return link ? link.href : cell.textContent.trim();
+                }).join('\t');
+            }).join('\n');
+        }
+
+        // Export CSV
+        function exportCSV() {
+            const table = document.getElementById('resultsTable');
+            const rows = table.querySelectorAll('tr');
+            const csv = Array.from(rows).map(row => {
+                return Array.from(row.querySelectorAll('th, td')).map(cell => {
+                    const link = cell.querySelector('a');
+                    const val = link ? link.href : cell.textContent.trim();
+                    return '"' + val.replace(/"/g, '""') + '"';
+                }).join(',');
+            }).join('\n');
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'ip_investigation_' + new Date().toISOString().slice(0, 10) + '.csv';
+            a.click();
+            showToast('CSV downloaded');
+        }
+
+        function loadSample() {
+            document.getElementById('ipInput').value = `Alert: brute-force SSH from 57.129.2.10 (300 attempts)
+Firewall blocked 89.163.140.140, 57.129.1.196 and 89.163.140.213
+Suspicious C2 callback to 175.110.115.62 detected at 03:14 UTC
+Repeated scans from 185.220.101.34 on ports 22,443,8080
+DNS exfil: 45.33.32.156 (scanme.nmap.org) - likely pentest
+Google DNS 8.8.8.8 -- false positive, ignore
+Tor exit node? 104.244.76.13
+Also check 91.189.91.48 (Ubuntu archive, legit?)
+duplicate: 57.129.2.10 again in another log line`;
+            analyze();
+        }
+
+        function clearAll() {
+            document.getElementById('ipInput').value = '';
+            document.getElementById('resultsSection').classList.remove('visible');
+            document.getElementById('resultsBody').innerHTML = '';
+        }
+
+        // Allow Ctrl+Enter to analyze
+        document.getElementById('ipInput').addEventListener('keydown', e => {
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) analyze();
+        });
+    </script>
+</body>
+</html>
