@@ -1,6 +1,6 @@
 # IP Investigator
 
-A SOC analyst tool for batch IP investigation. Paste messy IP lists from logs, alerts, or emails — get enriched geolocation, ISP, and reputation data in a copy-pasteable table.
+A SOC analyst tool for batch IP investigation. Paste messy IP lists from logs, alerts, or emails. You can get enriched geolocation, ISP, and reputation data in a copy-pasteable table.
 
 ## Features
 
