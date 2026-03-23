@@ -4,14 +4,14 @@ A SOC analyst tool for batch IP investigation. Paste messy IP lists from logs, a
 
 ## Features
 
-- **Smart IP extraction** — handles any format: comma-separated, one per line, embedded in log text, with artifacts
-- **Geo/ISP enrichment** — country, region, city, timezone, ISP, ASN, org via [ip-api.com](http://ip-api.com) (free, no key)
-- **Reputation links** — clickable VirusTotal and AbuseIPDB links for each IP
-- **VT reanalysis** — clicking the VT link triggers a fresh reanalysis (when API key is configured)
-- **Copy to email** — copies HTML table to clipboard, preserving formatting for Outlook/Gmail
-- **CSV export** — download results for further analysis
-- **Light/dark mode** — toggle with green accent theme
-- **Secure key storage** — optional API keys encrypted at rest with AES-256-GCM
+- **Smart IP extraction** :  handles any format: comma-separated, one per line, embedded in log text, with artifacts
+- **Geo/ISP enrichment** : country, region, city, timezone, ISP, ASN, org via [ip-api.com](http://ip-api.com) (free, no key)
+- **Reputation links** : clickable VirusTotal and AbuseIPDB links for each IP
+- **VT reanalysis** : clicking the VT link triggers a fresh reanalysis (when API key is configured)
+- **Copy to email** : copies HTML table to clipboard, preserving formatting for Outlook/Gmail
+- **CSV export** : download results for further analysis
+- **Light/dark mode** : toggle with green accent theme
+- **Secure key storage** : optional API keys encrypted at rest with AES-256-GCM
 
 ## Quick Start
 
